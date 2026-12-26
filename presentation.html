@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>test.pptx про breguet 14</title>
+<style>
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; }
+  .deck { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+  section { display: none; min-height: 70vh; padding: 48px 32px; border-radius: 16px; background: #1e293b; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  section.active { display: block; }
+  h1 { font-size: 2.2rem; margin: 0 0 12px; }
+  h2 { font-size: 1.8rem; margin: 0 0 16px; color: #38bdf8; }
+  ul { font-size: 1.2rem; line-height: 1.6; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 12px; }
+  button { background: #38bdf8; color: #0f172a; border: none; border-radius: 8px; padding: 10px 18px; font-size: 1rem; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  .counter { color: #94a3b8; }
+</style>
+</head>
+<body>
+<div class="deck">
+  <h1>test.pptx про breguet 14</h1>
+  <section>
+  <h2>Введение</h2>
+  <ul><li>История создания самолета Бреге 14</li><li>Конструктор Антуан Бреге</li><li>Значение для авиации</li></ul>
+</section>
+<section>
+  <h2>Технические характеристики</h2>
+  <ul><li>Двигатель: водяной охлаждаемый V-8</li><li>Максимальная скорость: 130 км/ч</li><li>Взлетная дистанция: 150 м</li></ul>
+</section>
+<section>
+  <h2>Боевые применения</h2>
+  <ul><li>Разведка Первой мировой войны</li><li>Бомбардировка целей</li><li>Транспортные задачи</li></ul>
+</section>
+<section>
+  <h2>Конструктивные решения</h2>
+  <ul><li>Кантилевский 날개</li><li>Компактная схема</li><li>Использование алюминиевых сплавов</li></ul>
+</section>
+<section>
+  <h2>Наследие</h2>
+  <ul><li>Влияние на последующие модели</li><li>Статистика производств</li><li>Музеи и экспонаты</li></ul>
+</section>
+  <div class="nav">
+    <button id="prev">Назад</button>
+    <span class="counter" id="counter"></span>
+    <button id="next">Вперёд</button>
+  </div>
+</div>
+<script>
+  const slides = Array.from(document.querySelectorAll('section'));
+  let index = 0;
+  function show(i) {
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, n) => s.classList.toggle('active', n === index));
+    document.getElementById('counter').textContent = (index + 1) + ' / ' + slides.length;
+    document.getElementById('prev').disabled = index === 0;
+    document.getElementById('next').disabled = index === slides.length - 1;
+  }
+  document.getElementById('prev').addEventListener('click', () => show(index - 1));
+  document.getElementById('next').addEventListener('click', () => show(index + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') show(index + 1);
+    if (e.key === 'ArrowLeft') show(index - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>
