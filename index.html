@@ -1,139 +1,88 @@
-<!DOCTYPE html>
+```html
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Аббревиатура</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-            background: #f5f5f5;
-        }
-        .container {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .input-group {
-            margin-bottom: 20px;
-        }
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: #555;
-        }
-        input {
-            width: 100%;
-            padding: 10px;
-            border: 2px solid #ddd;
-            border-radius: 5px;
-            font-size: 16px;
-            box-sizing: border-box;
-        }
-        input:focus {
-            border-color: #007bff;
-            outline: none;
-        }
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #007bff;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        button:hover {
-            background: #0056b3;
-        }
-        .result {
-            margin-top: 20px;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 5px;
-            display: none;
-        }
-        .result.show {
-            display: block;
-        }
-        .abbr {
-            font-size: 24px;
-            font-weight: bold;
-            color: #28a745;
-            margin-top: 10px;
-        }
-        .error {
-            color: #dc3545;
-            margin-top: 10px;
-            font-size: 14px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NanoVPN Client</title>
+  <link rel="stylesheet" href="renderer.css" />
 </head>
 <body>
-    <div class="container">
-        <h1>Создание аббревиатуры</h1>
-        
-        <div class="input-group">
-            <label for="name">Введите ФИО:</label>
-            <input type="text" id="name" placeholder="Иван Иванович Иванов">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">◈</div>
+        <div>
+          <div class="title">NanoVPN Client</div>
+          <div class="subtitle">Подключение через sing-box (vless/trojan/ss)</div>
         </div>
-        
-        <button id="generateBtn">Создать аббревиатуру</button>
-        
-        <div class="result" id="result">
-            <div class="abbr" id="abbrText"></div>
-            <div id="errorText" class="error"></div>
-        </div>
-    </div>
+      </div>
 
-    <script>
-        document.getElementById('generateBtn').addEventListener('click', function() {
-            const nameInput = document.getElementById('name').value;
-            const resultDiv = document.getElementById('result');
-            const abbrText = document.getElementById('abbrText');
-            const errorText = document.getElementById('errorText');
-            
-            // Очищаем предыдущие результаты
-            resultDiv.classList.remove('show');
-            errorText.textContent = '';
-            abbrText.textContent = '';
-            
-            // Проверка на пустой ввод
-            if (!nameInput.trim()) {
-                errorText.textContent = 'Пожалуйста, введите ФИО';
-                resultDiv.classList.add('show');
-                return;
-            }
-            
-            // Разбиваем ФИО на части
-            const parts = nameInput.trim().split(/\s+/);
-            
-            // Проверка что введено минимум 3 части (Имя Отчество Фамилия)
-            if (parts.length < 3) {
-                errorText.textContent = 'Пожалуйста, введите ФИО в полном формате (Имя Отчество Фамилия)';
-                resultDiv.classList.add('show');
-                return;
-            }
-            
-            // Формируем аббревиатуру: первые буквы каждого слова
-            const abbr = parts.slice(0, 3).map(part => part.charAt(0).toUpperCase()).join('.');
-            
-            // Выводим результат
-            abbrText.textContent = abbr;
-            resultDiv.classList.add('show');
-        });
-    </script>
+      <div class="status">
+        <div id="statusDot" class="dot dot-off"></div>
+        <div class="statusText">
+          <div id="statusTitle">Отключено</div>
+          <div id="statusSub">—</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>Профили</h2>
+
+        <div class="row">
+          <label for="profilesSelect">Сохранённые профили</label>
+          <select id="profilesSelect"></select>
+        </div>
+
+        <div class="btnrow">
+          <button class="btn secondary" id="btnRefresh">Обновить</button>
+          <button class="btn danger" id="btnDelete">Удалить</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3>Импорт по ссылке</h3>
+        <div class="row">
+          <label for="uriInput">Вставьте URI (vless:// / trojan:// / ss:// …)</label>
+          <textarea id="uriInput" placeholder="Вставьте ссылку сюда..."></textarea>
+        </div>
+
+        <div class="btnrow">
+          <button class="btn" id="btnImport">Импортировать и сохранить</button>
+        </div>
+
+        <div class="hint">
+          Поддержка зависит от формата URI. Если какой-то формат не распознался — пришли пример (можно замаскировать секреты),
+          и я допилю парсер.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Подключение</h2>
+
+        <div class="btnrow large">
+          <button class="btn success" id="btnConnect">Подключить</button>
+          <button class="btn danger" id="btnDisconnect" disabled>Отключить</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <label for="logBox">Логи</label>
+          <div id="logBox" class="log"></div>
+        </div>
+
+        <div class="btnrow">
+          <button class="btn secondary" id="btnClearLog">Очистить логи</button>
+          <button class="btn secondary" id="btnOpenData">Открыть папку данных</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="renderer.js"></script>
 </body>
 </html>
+```
